@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,6 +68,7 @@
       }
     }
     :root[data-theme="dark"] {
+      color-scheme: dark;
       --page-bg: #00122B;
       --card-bg: rgba(0,40,85,0.72);
       --card-border: rgba(0,181,226,0.22);
@@ -165,9 +166,6 @@
     .err { background: #FBE1E1; color: #A32020; }
     .badge-row { margin-top: 12px; font-size: 13px; color: var(--text); background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; }
     .badge-row div { margin: 2px 0; }
-    .step-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-    .step-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(120,130,145,0.4); }
-    .step-dots span.active { background: var(--brand-accent); }
     .page { display: none; }
     .page.active { display: block; }
 
@@ -211,14 +209,13 @@
     h2::after { content: ""; display: block; width: 54px; height: 4px; margin: 6px auto 8px; background: #FFD100; border-radius: 4px; }
     .card { border-top: 5px solid #FFD100; }
     .welcome-title { color: var(--title); }
-    .step-dots span.active { background: #FFD100; width: 22px; border-radius: 6px; }
     button { border-radius: 30px; }
     .manual-entry-row button { border-radius: 30px; }
     button.secondary { background: transparent; color: var(--text); border: 2px solid var(--brand-accent); }
     button.finish { background: #FFD100; color: #002855; }
     .summary-count b { color: var(--brand-accent); }
     .badge-row { border-left: 4px solid #00B5E2; }
-    .footer { letter-spacing: 3px; }
+    .footer { letter-spacing: 3px; direction: ltr; }
 
     /* ================= v3.0 — Grow Beyond look ================= */
     body { max-width: 520px; padding: 0 14px 28px; overflow-x: hidden; }
@@ -258,12 +255,18 @@
     @keyframes pageIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
     :root[dir="rtl"] .page.active { animation-name: pageInRtl; }
     @keyframes pageInRtl { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-    .step-dots { gap: 10px; margin: 4px 0 12px; }
-    .step-dots span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: var(--card-bg);
-      border: 2px solid var(--input-border); transition: all .3s ease; position: relative; }
-    .step-dots span::before { content: attr(data-i); }
-    .step-dots span.active { width: 34px; border-radius: 50%; background: #FFD100; border-color: #FFD100; box-shadow: 0 0 0 5px rgba(255,209,0,.25); transform: scale(1.06); }
-    .step-dots span + span::after { content: ""; position: absolute; width: 10px; height: 2px; background: var(--input-border); inset-inline-end: 100%; top: 50%; margin-inline-end: 2px; }
+    .step-dots { display: flex; justify-content: center; align-items: flex-start; max-width: 360px; margin: 10px auto 18px; }
+    .step-dots span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; text-align: center; }
+    .step-dots i { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
+      background: #002855; border: 2px solid #1D6BA8; color: #8FD8F0; transition: background .3s ease, color .3s ease, transform .3s ease, box-shadow .3s ease; }
+    .step-dots svg { width: 26px; height: 26px; display: block; }
+    .step-dots b { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .step-dots span + span::before { content: ""; position: absolute; top: 26px; inset-inline-end: calc(50% + 33px); width: calc(100% - 66px); height: 3px; border-radius: 3px; background: #1D4C7E; }
+    .step-dots span.active + span.active::before, .step-dots span.active::before { background: #FFD100; }
+    .step-dots span.active i { background: #FFD100; border-color: #FFD100; color: #002855; }
+    .step-dots span.active b { color: #fff; }
+    .step-dots span.current i { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255,209,0,.22), 0 6px 18px rgba(255,209,0,.28); }
+    .step-dots span.current b { color: #FFD100; font-weight: 800; }
     .card.card-shake { animation: shakeField .4s ease; }
     #result { position: relative; transition: none; }
     #result.pop { animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
@@ -281,10 +284,14 @@
     button:hover::after { animation: shine .8s ease; }
     @keyframes shine { to { left: 130%; } }
     .bonus-hint { text-align: center; font-size: 12px; color: var(--muted); margin: -8px 0 6px; }
-    .socials { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
-    .socials a { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--util-bg); border: 1px solid var(--util-border);
-      color: var(--text); text-decoration: none; font-weight: 800; font-size: 12px; letter-spacing: 0; transition: transform .15s ease; }
-    .socials a:hover { transform: translateY(-3px) rotate(-6deg); }
+    .socials { display: flex; justify-content: center; gap: 14px; margin-bottom: 12px; direction: ltr; }
+    .socials a { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 1px solid rgba(255,255,255,.22);
+      transition: transform .18s ease, box-shadow .18s ease; }
+    .socials svg { width: 22px; height: 22px; display: block; }
+    .socials a.fb { background: #1877F2; }
+    .socials a.ig { background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FD5949 45%, #D6249F 62%, #285AEB 92%); }
+    .socials a.li { background: #0A66C2; }
+    .socials a:hover, .socials a:focus-visible { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,181,226,.45); }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -299,7 +306,6 @@
     <div class="topbar-utils">
       <span class="season-badge" id="season-badge" data-i18n="seasonBadge">IEEE BUB SB — 2026 – 2027 Season</span>
       <button class="util-btn" id="lang-toggle" onclick="toggleLang()" aria-label="Toggle language">AR</button>
-      <button class="util-btn icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
     </div>
   </div>
 
@@ -315,7 +321,9 @@
   <h2 data-i18n="pageTitle">IEEE BUB Attendance</h2>
   <div class="subtitle" id="subtitle-text">Step 1 of 3 — HR Operator Login</div>
   <div class="step-dots" id="step-dots">
-    <span id="dot-1" class="active" data-i="👤"></span><span id="dot-2" data-i="🔑"></span><span id="dot-3" data-i="📷"></span>
+    <span id="dot-1" class="active current"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></i><b data-i18n="dotHr">Operator</b></span>
+    <span id="dot-2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="M11.6 11.4 20 3"/><path d="m16 7 3 3"/><path d="m18.5 4.5 2 2"/></svg></i><b data-i18n="dotPass">Password</b></span>
+    <span id="dot-3"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h2l1.6-2.5h6.8L17 7h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg></i><b data-i18n="dotScan">Scan</b></span>
   </div>
 
   <div class="card">
@@ -415,9 +423,9 @@
 
   <div class="footer">
     <div class="socials">
-      <a href="https://www.facebook.com/IEEE.BUB.SB" target="_blank" rel="noopener" aria-label="Facebook">f</a>
-      <a href="https://www.instagram.com/ieee.bub" target="_blank" rel="noopener" aria-label="Instagram">ig</a>
-      <a href="https://www.linkedin.com/company/ieee-bub-sb/" target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
+      <a class="fb" href="https://www.facebook.com/IEEE.BUB.SB" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/></svg></a>
+      <a class="ig" href="https://www.instagram.com/ieee.bub" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor" stroke="none"/></svg></a>
+      <a class="li" href="https://www.linkedin.com/company/ieee-bub-sb/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
     </div>
     © IEEE BUB SB · GROW BEYOND
   </div>
@@ -440,6 +448,7 @@
       en: {
         seasonBadge: "Season 2026 – 2027",
         pageTitle: "Attendance Check-in",
+        dotHr: "Operator", dotPass: "Password", dotScan: "Scan",
         step1: "Step 1 of 3 · Who's scanning?",
         step2: "Step 2 of 3 · Committee &amp; password",
         step3: "Step 3 of 3 · Scan the members",
@@ -513,6 +522,7 @@
       ar: {
         seasonBadge: "موسم 2026 – 2027",
         pageTitle: "تسجيل الحضور",
+        dotHr: "المسجّل", dotPass: "الباسورد", dotScan: "المسح",
         step1: "الخطوة 1 من 3 · مين اللي بيسجّل؟",
         step2: "الخطوة 2 من 3 · اللجنة والباسورد",
         step3: "الخطوة 3 من 3 · امسح الأعضاء",
@@ -621,36 +631,7 @@
       document.getElementById("subtitle-text").innerHTML = t(key);
     }
 
-    // ------------------------------------------------------------------
-    // Theme: "system" (default, follows the device) or an explicit
-    // "light"/"dark" the visitor picked here — remembered via localStorage,
-    // same as the language choice, so it persists across reloads on the
-    // same phone.
-    // ------------------------------------------------------------------
-    let theme = null; // null = follow system
-    try { theme = localStorage.getItem("hrScannerTheme"); } catch (e) {}
-    if (theme === "light" || theme === "dark") {
-      document.documentElement.setAttribute("data-theme", theme);
-    }
-
-    function effectiveIsDark() {
-      if (theme === "dark") return true;
-      if (theme === "light") return false;
-      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-
-    function updateThemeIcon() {
-      document.getElementById("theme-toggle").textContent = effectiveIsDark() ? "☀️" : "🌙";
-    }
-
-    function toggleTheme() {
-      theme = effectiveIsDark() ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", theme);
-      try { localStorage.setItem("hrScannerTheme", theme); } catch (e) {}
-      updateThemeIcon();
-    }
-
-    updateThemeIcon();
+    // v3.1: one look only (the dark blue season design), whatever the device prefers.
 
     // نداء JSONP — بيتفادى مشكلة CORS تمامًا، وده الأسلوب اللي جوجل نفسها بتنصح
     // بيه للنداء على Apps Script من موقع تاني (مفيش fetch ولا headers خاصة).
@@ -776,6 +757,7 @@
       [1, 2, 3].forEach(function (i) {
         document.getElementById("page-" + (i === 1 ? "hr" : i === 2 ? "login" : "scan")).classList.toggle("active", i === n);
         document.getElementById("dot-" + i).classList.toggle("active", i <= n);
+        document.getElementById("dot-" + i).classList.toggle("current", i === n);
       });
       updateSubtitle();
       hideResult();
