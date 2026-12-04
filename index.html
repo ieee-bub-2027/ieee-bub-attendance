@@ -7,7 +7,7 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Anton&display=swap" rel="stylesheet">
   <style>
     /* v2.5: two languages (EN/AR, toggle top-right) and two color modes
        (light/dark, manual toggle OR automatic from the device) are both
@@ -16,67 +16,77 @@
        data-i18n-ph attributes — edit STR.en / STR.ar there to change wording,
        nothing in this <style> block needs touching for that. */
     :root {
-      --page-bg: #EEF2F8;
-      --card-bg: rgba(255,255,255,0.70);
-      --card-border: rgba(10,32,54,0.12);
-      --card-shadow: rgba(10,32,54,0.14);
-      --text: #0A2036;
-      --muted: #5C6B7A;
-      --input-bg: rgba(255,255,255,0.92);
-      --input-border: #D7DEE7;
-      --focus-glow: rgba(22,82,143,0.30);
-      --footer-text: #8A93A0;
-      --badge-bg: rgba(10,32,54,0.92);
-      --badge-text: #ffffff;
-      --util-bg: rgba(255,255,255,0.75);
-      --util-border: rgba(10,32,54,0.16);
-      --brand-accent: #006496;
-      --btn-grad-1: #0A2036;
-      --btn-grad-2: #163F6B;
-      --btn-shadow: rgba(10,32,54,0.28);
-      --divider: rgba(10,32,54,0.12);
-      --font-en: 'Inter', Arial, sans-serif;
-      --font-ar: 'Readex Pro', 'Cairo', Tahoma, Arial, sans-serif;
+      /* Season palette: Dark Blue #002855 · IEEE Blue #00629B · Cyan #00B5E2 · Yellow #FFD100 · Gray #75787B */
+      --page-bg: #E6EFF5;
+      --card-bg: rgba(255,255,255,0.92);
+      --card-border: rgba(0,40,85,0.10);
+      --card-shadow: rgba(0,40,85,0.14);
+      --text: #002855;
+      --muted: #5E6166;
+      --input-bg: #FFFFFF;
+      --input-border: #BFC9D5;
+      --focus-glow: rgba(0,181,226,0.35);
+      --footer-text: #75787B;
+      --badge-bg: #002855;
+      --badge-text: #FFD100;
+      --util-bg: rgba(255,255,255,0.85);
+      --util-border: rgba(0,40,85,0.18);
+      --brand-accent: #00629B;
+      --btn-grad-1: #002855;
+      --btn-grad-2: #00629B;
+      --btn-shadow: rgba(0,40,85,0.28);
+      --divider: rgba(0,40,85,0.12);
+      --title: #002855;
+      --font-en: 'Alexandria', Arial, sans-serif;
+      --font-ar: 'Alexandria', Tahoma, Arial, sans-serif;
       --font-body: var(--font-en);
     }
     :root[dir="rtl"] { --font-body: var(--font-ar); }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --page-bg: #060B14;
-        --card-bg: rgba(19,42,64,0.55);
-        --card-border: rgba(255,255,255,0.10);
-        --card-shadow: rgba(0,0,0,0.45);
-        --text: #EAF1FB;
-        --muted: #93A6BA;
-        --input-bg: rgba(15,33,53,0.85);
-        --input-border: #2C4C6B;
-        --focus-glow: rgba(90,160,255,0.40);
-        --footer-text: #7488A0;
-        --badge-bg: rgba(27,110,46,0.85);
-        --badge-text: #ffffff;
-        --util-bg: rgba(38,72,102,0.85);
+        --page-bg: #00122B;
+        --card-bg: rgba(0,40,85,0.72);
+        --card-border: rgba(0,181,226,0.22);
+        --card-shadow: rgba(0,0,0,0.50);
+        --text: #FFFFFF;
+        --muted: #BFC9D5;
+        --input-bg: rgba(0,22,50,0.85);
+        --input-border: #1D4C7E;
+        --focus-glow: rgba(0,181,226,0.40);
+        --footer-text: #8FA3BC;
+        --badge-bg: #FFD100;
+        --badge-text: #002855;
+        --util-bg: rgba(0,98,155,0.55);
         --util-border: rgba(255,255,255,0.28);
-        --btn-shadow: rgba(70,170,220,0.38);
-        --divider: rgba(255,255,255,0.12);
+        --brand-accent: #00B5E2;
+        --btn-grad-1: #00629B;
+        --btn-grad-2: #0083B8;
+        --btn-shadow: rgba(0,181,226,0.35);
+        --divider: rgba(255,255,255,0.14);
+        --title: #FFFFFF;
       }
     }
     :root[data-theme="dark"] {
-      --page-bg: #060B14;
-      --card-bg: rgba(19,42,64,0.55);
-      --card-border: rgba(255,255,255,0.10);
-      --card-shadow: rgba(0,0,0,0.45);
-      --text: #EAF1FB;
-      --muted: #93A6BA;
-      --input-bg: rgba(15,33,53,0.85);
-      --input-border: #2C4C6B;
-      --focus-glow: rgba(90,160,255,0.40);
-      --footer-text: #7488A0;
-      --badge-bg: rgba(27,110,46,0.85);
-      --badge-text: #ffffff;
-      --util-bg: rgba(38,72,102,0.85);
+      --page-bg: #00122B;
+      --card-bg: rgba(0,40,85,0.72);
+      --card-border: rgba(0,181,226,0.22);
+      --card-shadow: rgba(0,0,0,0.50);
+      --text: #FFFFFF;
+      --muted: #BFC9D5;
+      --input-bg: rgba(0,22,50,0.85);
+      --input-border: #1D4C7E;
+      --focus-glow: rgba(0,181,226,0.40);
+      --footer-text: #8FA3BC;
+      --badge-bg: #FFD100;
+      --badge-text: #002855;
+      --util-bg: rgba(0,98,155,0.55);
       --util-border: rgba(255,255,255,0.28);
-      --btn-shadow: rgba(70,170,220,0.38);
-      --divider: rgba(255,255,255,0.12);
+      --brand-accent: #00B5E2;
+      --btn-grad-1: #00629B;
+      --btn-grad-2: #0083B8;
+      --btn-shadow: rgba(0,181,226,0.35);
+      --divider: rgba(255,255,255,0.14);
+      --title: #FFFFFF;
     }
 
     * { box-sizing: border-box; }
@@ -193,6 +203,21 @@
     .summary-retry a { color: var(--brand-accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
 
     .footer { text-align: center; margin-top: 20px; padding-top: 14px; font-size: 11px; color: var(--footer-text); }
+    /* ---- season 2026–2027 look ---- */
+    body { background: radial-gradient(circle at 15% -5%, rgba(0,181,226,0.22), transparent 55%), radial-gradient(circle at 110% 110%, rgba(255,209,0,0.14), transparent 45%), var(--page-bg); }
+    h2 { font-family: 'Anton', var(--font-body); font-weight: 400; font-size: 27px; letter-spacing: 1px; text-transform: uppercase; color: var(--title); line-height: 1.25; }
+    :root[dir="rtl"] h2 { font-family: var(--font-body); font-weight: 800; font-size: 22px; letter-spacing: 0; }
+    h2::after { content: ""; display: block; width: 54px; height: 4px; margin: 6px auto 8px; background: #FFD100; border-radius: 4px; }
+    .card { border-top: 5px solid #FFD100; }
+    .welcome-title { color: var(--title); }
+    .step-dots span.active { background: #FFD100; width: 22px; border-radius: 6px; }
+    button { border-radius: 30px; }
+    .manual-entry-row button { border-radius: 30px; }
+    button.secondary { background: transparent; color: var(--text); border: 2px solid var(--brand-accent); }
+    button.finish { background: #FFD100; color: #002855; }
+    .summary-count b { color: var(--brand-accent); }
+    .badge-row { border-left: 4px solid #00B5E2; }
+    .footer { letter-spacing: 3px; }
   </style>
 </head>
 <body>
@@ -262,7 +287,7 @@
       <div class="manual-entry">
         <label data-i18n="manualLabel">Camera not working? Type the member's code instead</label>
         <div class="manual-entry-row">
-          <input id="manual-code" type="text" data-i18n-ph="manualPh" placeholder="e.g. XO-014">
+          <input id="manual-code" type="text" data-i18n-ph="manualPh" placeholder="e.g. FL-014">
           <button onclick="submitManualCode()" data-i18n="checkIn">Check In</button>
         </div>
       </div>
@@ -308,7 +333,7 @@
   <div id="result"></div>
 
   <div class="footer">
-    © IEEE BUB SB
+    © IEEE BUB SB · GROW BEYOND
   </div>
 
   <script>
@@ -346,7 +371,7 @@
         back: "Back",
         startScanning: "Start Scanning",
         manualLabel: "Camera not working? Type the member's code instead",
-        manualPh: "e.g. XO-014",
+        manualPh: "e.g. FL-014",
         checkIn: "Check In",
         finishSession: "Finish Session",
         sessionSummary: "Session Summary",
@@ -418,7 +443,7 @@
         back: "رجوع",
         startScanning: "ابدأ المسح",
         manualLabel: "الكاميرا مش شغالة؟ اكتب كود العضو بدالها",
-        manualPh: "مثال: XO-014",
+        manualPh: "مثال: FL-014",
         checkIn: "تسجيل حضور",
         finishSession: "إنهاء الجلسة",
         sessionSummary: "ملخص الجلسة",
@@ -582,11 +607,18 @@
 
     function populateCommittees(list) {
       const sel = document.getElementById("committee");
+      const groups = {};
       list.forEach(function (c) {
         const opt = document.createElement("option");
         opt.value = c.code;
         opt.textContent = c.code + " — " + c.name;
-        sel.appendChild(opt);
+        if (!c.group) { sel.appendChild(opt); return; }
+        if (!groups[c.group]) {
+          groups[c.group] = document.createElement("optgroup");
+          groups[c.group].label = c.group;
+          sel.appendChild(groups[c.group]);
+        }
+        groups[c.group].appendChild(opt);
       });
     }
 
@@ -864,6 +896,15 @@
       document.getElementById("page-summary").classList.add("active");
       updateSubtitle();
       document.getElementById("summary-status").style.display = "none";
+      // v2.8.3 FIX: #result (the green "Checked in successfully: <name>" banner)
+      // lives outside the .page divs since the v2.8 fix, on purpose, so it can
+      // be shown on ANY page (e.g. the "session closed" message after Close).
+      // But that means leaving the scan page for the summary page never hid
+      // it automatically the way switching between pages 1/2/3 already does
+      // via goToPage()'s hideResult() call — so the last scanned member's
+      // banner from the scan screen was staying on-screen forever underneath
+      // the Save/Close buttons. Hide it explicitly here too.
+      hideResult();
       stopScanWatch(); // the summary screen's own poll (below) already covers the closed-session check
       loadSessionSummary();
       startSummaryAutoRefresh();
