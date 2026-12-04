@@ -207,6 +207,7 @@
     #absent-block h3 { margin: 18px 0 2px; font-size: 16px; text-align: center; }
     .summary-row select { width: auto; margin: 0; padding: 6px 8px; font-size: 14px; }
     .summary-row input.reason { flex-basis: 100%; margin: 0; padding: 8px; font-size: 14px; }
+    #demo-bar { display: none; margin: 0 0 12px; padding: 8px 10px; border-radius: 10px; background: #FFD100; color: #002855; font-weight: 800; font-size: 13px; text-align: center; }
     .summary-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0; }
     .summary-autorefresh-note { text-align: center; color: var(--muted); font-size: 11px; margin-top: 10px; }
     .summary-retry { text-align: center; margin-top: 10px; }
@@ -338,6 +339,7 @@
   </div>
 
   <div class="card">
+    <div id="demo-bar"></div>
     <!-- ===================== PAGE 1 — HR Operator Login ===================== -->
     <div id="page-hr" class="page active">
       <div class="welcome-intro">
@@ -463,6 +465,10 @@
     // ------------------------------------------------------------------
     const STR = {
       en: {
+        demoBar: "TEST MODE · nothing is saved · ends in",
+        demoEnded: "✅ Test session ended and was erased. Nothing was saved.",
+        demoAlready: "Already checked in (test).",
+        demoClosed: "✅ Test finished. Nothing was saved in the sheet.",
         savingLeft: "Saving the leaving time...",
         nameMismatch: "This name does not match the HR code. Write your first and second name.",
         graceNote: "15 min grace",
@@ -554,6 +560,10 @@
         bonusHint: "Press \"Left\" when someone goes out. Tick ✓ for bonus points. Then Save, or Close to end the session.",
       },
       ar: {
+        demoBar: "وضع تجربة · مفيش حاجة بتتسجل · هينتهي بعد",
+        demoEnded: "✅ سيشن التجربة خلصت واتمسحت. مفيش حاجة اتسجلت.",
+        demoAlready: "متسجل بالفعل (تجربة).",
+        demoClosed: "✅ التجربة خلصت. مفيش حاجة اتسجلت في الشيت.",
         savingLeft: "جاري تسجيل ميعاد الخروج...",
         nameMismatch: "الاسم مش مطابق لكود الـ HR. اكتب اسمك الأول والتاني.",
         graceNote: "سماحية 15 دقيقة",
@@ -686,7 +696,83 @@
 
     // نداء JSONP — بيتفادى مشكلة CORS تمامًا، وده الأسلوب اللي جوجل نفسها بتنصح
     // بيه للنداء على Apps Script من موقع تاني (مفيش fetch ولا headers خاصة).
+    // ====================================================================
+    // TEST MODE: HR code "TEST" (any name). Everything stays inside this
+    // browser tab: nothing is sent to the sheet. It ends by itself after 15
+    // minutes, on Close, or when the page is reloaded.
+    // ====================================================================
+    const DEMO_MINUTES = 15;
+    let demo = null;
+
+    function clock_(d) { return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+
+    function startDemo_() {
+      const people = ["Sara Hassan", "Omar Khaled", "Mona Adel", "Youssef Tarek", "Nour Ehab", "Karim Samy", "Salma Fathy"]
+        .map(function (n, i) { return { code: "TEST-" + (i + 1), name: n, committee: "Test member", bonus: 0, here: false, joined: null, left: null, excused: false, reason: "" }; });
+      demo = { people: people, start: null, ends: Date.now() + DEMO_MINUTES * 60000, timer: setInterval(demoTick_, 1000) };
+      demoTick_();
+    }
+
+    function demoTick_() {
+      if (!demo) return;
+      const left = Math.max(0, Math.round((demo.ends - Date.now()) / 1000));
+      const bar = document.getElementById("demo-bar");
+      bar.style.display = "block";
+      bar.textContent = t("demoBar") + " " + Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
+      if (!left) {
+        if (scanner) { try { scanner.stop(); } catch (e) {} scanner = null; }
+        resetToStart(t("demoEnded"));
+      }
+    }
+
+    function stopDemo_() {
+      if (!demo) return;
+      clearInterval(demo.timer);
+      demo = null;
+      document.getElementById("demo-bar").style.display = "none";
+    }
+
+    /** Answers like the server does, from memory. */
+    function demoApi_(p) {
+      if (p.action === "validateHrOperator") return { ok: true, hrName: p.hrName, hrCode: "TEST" };
+      if (p.action === "startSession") {
+        demo.start = Date.now() - 40 * 60000; // pretend it began 40 minutes ago, so lateness can be seen
+        [[0, 0], [1, 9], [2, 27]].forEach(function (x) { demo.people[x[0]].here = true; demo.people[x[0]].joined = demo.start + x[1] * 60000; });
+        return { ok: true, sessionId: p.committee + "-TEST" };
+      }
+      const find = function (code) { return demo.people.filter(function (m) { return m.code.toLowerCase() === String(code).trim().toLowerCase(); })[0]; };
+      if (p.action === "recordAttendance") {
+        const m = find(p.memberId) || demo.people.filter(function (x) { return !x.here; })[0];
+        if (!m || (m.here && !m.left)) return { ok: false, message: t("demoAlready") };
+        if (!m.here) m.joined = Date.now();
+        m.here = true; m.left = null;
+        return { ok: true, message: "OK", memberName: m.name, memberCommittee: m.committee, memberCode: m.code };
+      }
+      if (p.action === "setLeft") { const m = find(p.code); m.left = p.left === "0" ? null : Date.now(); return { ok: true, left: m.left ? clock_(new Date(m.left)) : "" }; }
+      if (p.action === "saveSessionBonuses") {
+        JSON.parse(p.bonuses || "[]").forEach(function (b) { find(b.code).bonus = b.points; });
+        JSON.parse(p.excuses || "[]").forEach(function (x) { const m = find(x.code); m.excused = x.excused; m.reason = x.reason; });
+        return { ok: true };
+      }
+      if (p.action === "closeSession") return { ok: true };
+      const here = demo.people.filter(function (m) { return m.here; });
+      return {
+        ok: true, closed: false, startedAt: clock_(new Date(demo.start)), minutes: Math.round((Date.now() - demo.start) / 60000),
+        members: here.map(function (m) {
+          const late = (m.joined - demo.start) / 60000;
+          return { code: m.code, name: m.name, committee: m.committee, bonus: m.bonus, joined: clock_(new Date(m.joined)), lateMin: late > 15 ? Math.floor(late) : 0, left: m.left ? clock_(new Date(m.left)) : "" };
+        }),
+        absent: demo.people.filter(function (m) { return !m.here; }).map(function (m) { return { code: m.code, name: m.name, committee: m.committee, excused: m.excused, reason: m.reason }; })
+      };
+    }
+
     function jsonp(params) {
+      if (params.action === "validateHrOperator" && String(params.hrCode).trim().toUpperCase() === "TEST") { stopDemo_(); startDemo_(); }
+      if (demo && params.action !== "getCommittees") return Promise.resolve(demoApi_(params));
+      return serverCall_(params);
+    }
+
+    function serverCall_(params) {
       return new Promise(function (resolve, reject) {
         const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
         const script = document.createElement("script");
@@ -1345,7 +1431,7 @@
             resetToStart(t("readyClosedByOther"));
             return;
           }
-          resetToStart(t("readyClosedByMe"));
+          resetToStart(t(demo ? "demoClosed" : "readyClosedByMe"));
         })
         .catch(function (err) {
           closeBtn.disabled = false;
@@ -1358,6 +1444,7 @@
     // clears this browser tab's in-memory state and returns to page 1.
     // `message` is shown on page 1 explaining exactly why we're here.
     function resetToStart(message) {
+      stopDemo_();
       document.getElementById("reader").classList.remove("live");
       stopSummaryAutoRefresh();
       stopScanWatch();
