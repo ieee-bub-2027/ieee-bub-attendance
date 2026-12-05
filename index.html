@@ -3,7 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IEEE BUB — Attendance Check-in · Grow Beyond</title>
+  <title>IEEE BUB Attendance | Grow Beyond</title>
+  <meta name="description" content="IEEE BUB Student Branch official attendance page for HR. Season 2026 - 2027, Grow Beyond.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IEEE BUB SB">
+  <meta property="og:title" content="IEEE BUB Attendance | Grow Beyond">
+  <meta property="og:description" content="Official IEEE BUB Student Branch attendance check-in for the HR team. Season 2026 - 2027.">
+  <meta property="og:url" content="https://ieee-bub-2027.github.io/ieee-bub-attendance/">
+  <meta property="og:image" content="https://ieee-bub-2027.github.io/ieee-bub-attendance/preview.png">
+  <meta property="og:image:secure_url" content="https://ieee-bub-2027.github.io/ieee-bub-attendance/preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="IEEE BUB SB, Grow Beyond">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="IEEE BUB Attendance | Grow Beyond">
+  <meta name="twitter:image" content="https://ieee-bub-2027.github.io/ieee-bub-attendance/preview.png">
+  <link rel="icon" type="image/png" href="https://ieee-bub-2027.github.io/ieee-bub-attendance/icon.png">
+  <link rel="apple-touch-icon" href="https://ieee-bub-2027.github.io/ieee-bub-attendance/icon.png">
   <meta name="theme-color" content="#002855">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -304,6 +321,13 @@
     .socials a.ig { background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FD5949 45%, #D6249F 62%, #285AEB 92%); }
     .socials a.li { background: #0A66C2; }
     .socials a:hover, .socials a:focus-visible { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,181,226,.45); }
+
+    /* v3.8: manual check-in row matches the form fields */
+    .manual-entry label { text-align: start; }
+    .manual-entry-row { align-items: stretch; }
+    .manual-entry-row input { flex: 1; min-width: 0; height: 48px; }
+    .manual-entry-row button { flex: 0 0 auto; height: 48px; min-width: 120px; padding: 0 18px; border-radius: 30px; font-weight: 700; }
+    @media (max-width: 380px) { .manual-entry-row { flex-direction: column; } .manual-entry-row button { width: 100%; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -401,7 +425,7 @@
       <h2 style="margin-top:0;" data-i18n="sessionSummary">Session Summary</h2>
       <div class="summary-count" id="summary-count"></div>
       <div class="summary-info" id="summary-info"></div>
-      <div class="bonus-hint" data-i18n="bonusHint">Tick ✓ and type the bonus points, then press Save. You can save as many times as you like.</div>
+      <div class="bonus-hint" data-i18n="bonusHint">Tick and type the bonus points, then press Save. You can save as many times as you like.</div>
       <div class="summary-list" id="summary-list"></div>
       <div id="absent-block" style="display:none;">
         <h3 id="absent-title"></h3>
@@ -413,7 +437,7 @@
            idle — this list now re-pulls itself from the sheet on its own
            every few seconds, without losing whatever bonus values are
            already ticked here, so there's no button to remember to press. -->
-      <div class="summary-autorefresh-note" id="summary-autorefresh-note" data-i18n="autoUpdateNote">🔄 This list updates automatically every few seconds.</div>
+      <div class="summary-autorefresh-note" id="summary-autorefresh-note" data-i18n="autoUpdateNote">This list updates automatically every few seconds.</div>
       <div id="summary-status" style="margin-top:12px; padding:10px; border-radius:8px; font-weight:600; text-align:center; display:none;"></div>
       <!-- v2.8: Save and Close are two fully independent actions now.
            Save only ever writes whatever bonus points are ticked to the
@@ -425,8 +449,8 @@
            confirmed, ends the session for real, for every HR device that
            has it open — that's the only action that ever leaves this
            screen server-side. -->
-      <button class="finish" id="summary-save-btn" onclick="saveBonuses()" data-i18n="saveBtn">💾 Save</button>
-      <button class="secondary" id="summary-close-btn" onclick="closeSummary()" data-i18n="closeBtn">✖ Close</button>
+      <button class="finish" id="summary-save-btn" onclick="saveBonuses()" data-i18n="saveBtn">Save</button>
+      <button class="secondary" id="summary-close-btn" onclick="closeSummary()" data-i18n="closeBtn">Close</button>
       <button class="secondary" onclick="goToPage(3)" data-i18n="backToScanning">Back to Scanning</button>
     </div>
   </div>
@@ -434,7 +458,7 @@
   <!-- v2.8 FIX: #result used to live only inside #page-scan's markup, so
        every showResult() call made while page 1/2/summary was active (e.g.
        a login-field error, or the "session closed" message this now shows
-       on page 1 after ✖ Close) was silently invisible — hidden along with
+       on page 1 after Close) was silently invisible — hidden along with
        the rest of the inactive .page it was nested in. Moved outside every
        .page so it's visible no matter which step is currently showing. -->
   <div id="result"></div>
@@ -466,9 +490,9 @@
     const STR = {
       en: {
         demoBar: "TEST MODE · nothing is saved · ends in",
-        demoEnded: "✅ Test session ended and was erased. Nothing was saved.",
+        demoEnded: "Test session ended and was erased. Nothing was saved.",
         demoAlready: "Already checked in (test).",
-        demoClosed: "✅ Test finished. Nothing was saved in the sheet.",
+        demoClosed: "Test finished. Nothing was saved in the sheet.",
         savingLeft: "Saving the leaving time...",
         nameMismatch: "This name does not match the HR code. Write your first and second name.",
         graceNote: "15 min grace",
@@ -479,11 +503,11 @@
         joinedAt: "In",
         undo: "undo",
         leftAt: "Left",
-        leftBtn: "🚪 Left",
+        leftBtn: "Left",
         reasonPh: "Write the excuse (e.g. midterm exam)",
         excused: "Excused",
         noExcuse: "No excuse",
-        noAbsent: "Everybody came 🎉",
+        noAbsent: "Everybody came",
         absentTitle: "Did not come",
         absentHint: "Ask the committee head why each one did not come.",
         seasonBadge: "Season 2026 – 2027",
@@ -493,7 +517,7 @@
         step2: "Step 2 of 3 · Committee &amp; password",
         step3: "Step 3 of 3 · Scan the members",
         stepSummary: "Session finished — review before closing",
-        welcomeTitle: "Welcome, HR team 👋",
+        welcomeTitle: "Welcome, HR team",
         welcomeText: "Sign in with your HR code, choose the committee, and start scanning. Every scan is saved to the sheet instantly.",
         yourName: "Your name (first and second)",
         yourNamePh: "e.g. Ahmed Ali",
@@ -504,11 +528,11 @@
         committeePassword: "Committee Password",
         committeePasswordPh: "6-digit password",
         back: "Back",
-        startScanning: "📷 Start scanning",
+        startScanning: "Start scanning",
         manualLabel: "Camera not working? Type the member's code instead",
         manualPh: "e.g. FL-014",
         checkIn: "Check in",
-        finishSession: "✅ Finish &amp; review",
+        finishSession: "Finish &amp; review",
         sessionSummary: "Session Summary",
         saveClose: "Save &amp; Close",
         backToScanning: "Back to Scanning",
@@ -516,13 +540,13 @@
         confirmingCode: "Confirming your HR code...",
         chooseCommitteePassword: "Please choose the committee and type its password first.",
         checkingPassword: "Checking password and preparing the session...",
-        couldNotLoadCommittees: "Could not load the committee list: ",
-        couldNotReachServer: "Could not reach the Google server: ",
+        couldNotLoadCommittees: "Could not load the committee list:",
+        couldNotReachServer: "Could not reach the Google server:",
         qrLibMissing: "The QR-reading library did not load from the internet. Make sure you have a working connection, refresh the page, and try again.",
         openingCamera: "Opening the camera... if a permission prompt appears, tap Allow.",
-        couldNotOpenCamera: "Could not open the camera: ",
+        couldNotOpenCamera: "Could not open the camera:",
         manualFallbackHint: " You can still use the manual code box below.",
-        connectionError: "Connection error: ",
+        connectionError: "Connection error:",
         typeCodeFirst: "Type the member's code first.",
         checkingCode: "Checking code...",
         checkedInSoFar1: " person checked in so far this session",
@@ -530,7 +554,7 @@
         summaryCheckedIn1: " person checked in this session",
         summaryCheckedInN: " people checked in this session",
         loadingSessionList: "Loading the saved session list from the sheet...",
-        couldNotLoadSessionList: "Could not load the session list from the sheet: ",
+        couldNotLoadSessionList: "Could not load the session list from the sheet:",
         retry: "Retry",
         noOneScanned: "No one has been scanned yet — go back if this looks wrong.",
         committeeLabel: "Committee:",
@@ -543,27 +567,27 @@
         couldNotSaveBonuses: "Could not save (",
         checkedInSuccess: "Checked in successfully",
         savedClosingSession: "Saved — closing this session...",
-        readyForNewSession: "✅ Session closed. Ready to start a new one.",
-        refreshList: "🔄 Refresh List",
+        readyForNewSession: "Session closed. Ready to start a new one.",
+        refreshList: "Refresh List",
         refreshingList: "Refreshing from the sheet...",
         listRefreshed: "List refreshed.",
-        saveBtn: "💾 Save",
-        closeBtn: "✖ Close",
-        savedPoints: "✅ Saved to the sheet. The session is still open.",
+        saveBtn: "Save",
+        closeBtn: "Close",
+        savedPoints: "Saved to the sheet. The session is still open.",
         confirmCloseTitle: "Confirm closing this session",
         confirmCloseBody: "Everything on this screen is saved first. Whoever is not marked \"Left\" is counted as leaving now. Nobody can add anything to this session afterwards. Continue?",
         closingSession: "Closing the session for everyone...",
         sessionBusyRetry: "The sheet is busy right now — please press Close again in a second.",
-        readyClosedByMe: "✅ You closed this session. Ready to start a new one.",
-        readyClosedByOther: "🔒 Another HR operator closed this session. Ready to start a new one.",
-        autoUpdateNote: "🔄 This list — and everyone's saved points — update automatically every few seconds.",
-        bonusHint: "Press \"Left\" when someone goes out. Tick ✓ for bonus points. Then Save, or Close to end the session.",
+        readyClosedByMe: "You closed this session. Ready to start a new one.",
+        readyClosedByOther: "Another HR operator closed this session. Ready to start a new one.",
+        autoUpdateNote: "This list — and everyone's saved points — update automatically every few seconds.",
+        bonusHint: "Press \"Left\" when someone goes out. Tick for bonus points. Then Save, or Close to end the session.",
       },
       ar: {
         demoBar: "وضع تجربة · مفيش حاجة بتتسجل · هينتهي بعد",
-        demoEnded: "✅ سيشن التجربة خلصت واتمسحت. مفيش حاجة اتسجلت.",
+        demoEnded: "سيشن التجربة خلصت واتمسحت. مفيش حاجة اتسجلت.",
         demoAlready: "متسجل بالفعل (تجربة).",
-        demoClosed: "✅ التجربة خلصت. مفيش حاجة اتسجلت في الشيت.",
+        demoClosed: "التجربة خلصت. مفيش حاجة اتسجلت في الشيت.",
         savingLeft: "جاري تسجيل ميعاد الخروج...",
         nameMismatch: "الاسم مش مطابق لكود الـ HR. اكتب اسمك الأول والتاني.",
         graceNote: "سماحية 15 دقيقة",
@@ -574,11 +598,11 @@
         joinedAt: "دخل",
         undo: "تراجع",
         leftAt: "خرج",
-        leftBtn: "🚪 خرج",
+        leftBtn: "خرج",
         reasonPh: "اكتب العذر (مثلا: عنده ميدترم)",
         excused: "بعذر",
         noExcuse: "بدون عذر",
-        noAbsent: "الكل حضر 🎉",
+        noAbsent: "الكل حضر",
         absentTitle: "اللي ما جاش",
         absentHint: "اسأل هيد اللجنة كل واحد منهم ما جاش ليه.",
         seasonBadge: "موسم 2026 – 2027",
@@ -588,7 +612,7 @@
         step2: "الخطوة 2 من 3 · اللجنة والباسورد",
         step3: "الخطوة 3 من 3 · امسح الأعضاء",
         stepSummary: "انتهت الجلسة — راجع قبل الإغلاق",
-        welcomeTitle: "أهلاً يا فريق الـ HR 👋",
+        welcomeTitle: "أهلاً يا فريق الـ HR",
         welcomeText: "ادخل بكود الـ HR بتاعك، اختار اللجنة، وابدأ امسح. كل مسحة بتتسجل في الشيت على طول.",
         yourName: "اسمك (الاسم الأول والتاني)",
         yourNamePh: "مثال: أحمد علي",
@@ -599,11 +623,11 @@
         committeePassword: "كلمة سر اللجنة",
         committeePasswordPh: "كلمة سر من 6 أرقام",
         back: "رجوع",
-        startScanning: "📷 ابدأ المسح",
+        startScanning: "ابدأ المسح",
         manualLabel: "الكاميرا مش شغالة؟ اكتب كود العضو بدالها",
         manualPh: "مثال: FL-014",
-        checkIn: "سجّل",
-        finishSession: "✅ خلّص وراجع",
+        checkIn: "تسجيل حضور",
+        finishSession: "خلّص وراجع",
         sessionSummary: "ملخص الجلسة",
         saveClose: "حفظ وإغلاق",
         backToScanning: "رجوع للمسح",
@@ -611,13 +635,13 @@
         confirmingCode: "جاري التأكد من كود الـ HR...",
         chooseCommitteePassword: "من فضلك اختر اللجنة واكتب كلمة سرها الأول.",
         checkingPassword: "جاري التحقق من كلمة السر وتجهيز الجلسة...",
-        couldNotLoadCommittees: "تعذر تحميل قائمة اللجان: ",
-        couldNotReachServer: "تعذر الوصول لسيرفر جوجل: ",
+        couldNotLoadCommittees: "تعذر تحميل قائمة اللجان:",
+        couldNotReachServer: "تعذر الوصول لسيرفر جوجل:",
         qrLibMissing: "مكتبة قراءة الـ QR ما اتحمّلتش من الإنترنت. تأكد إن النت شغال، وحدّث الصفحة وجرب تاني.",
         openingCamera: "جاري فتح الكاميرا... لو ظهر طلب صلاحية، دوس Allow.",
-        couldNotOpenCamera: "تعذر فتح الكاميرا: ",
+        couldNotOpenCamera: "تعذر فتح الكاميرا:",
         manualFallbackHint: " لسه تقدر تستخدم خانة الكود اليدوي تحت.",
-        connectionError: "خطأ في الاتصال: ",
+        connectionError: "خطأ في الاتصال:",
         typeCodeFirst: "اكتب كود العضو الأول.",
         checkingCode: "جاري التحقق من الكود...",
         checkedInSoFar1: " شخص اتسجل حضوره لحد دلوقتي في الجلسة دي",
@@ -625,7 +649,7 @@
         summaryCheckedIn1: " شخص اتسجل حضوره في الجلسة دي",
         summaryCheckedInN: " أشخاص اتسجل حضورهم في الجلسة دي",
         loadingSessionList: "جاري تحميل قايمة الجلسة المحفوظة من الشيت...",
-        couldNotLoadSessionList: "تعذر تحميل قايمة الجلسة من الشيت: ",
+        couldNotLoadSessionList: "تعذر تحميل قايمة الجلسة من الشيت:",
         retry: "إعادة المحاولة",
         noOneScanned: "لسه محدش اتسجل — ارجع لو ده غريب.",
         committeeLabel: "اللجنة:",
@@ -638,21 +662,21 @@
         couldNotSaveBonuses: "تعذر الحفظ (",
         checkedInSuccess: "تم تسجيل الحضور",
         savedClosingSession: "تم الحفظ — جاري إنهاء هذه الجلسة...",
-        readyForNewSession: "✅ تم إغلاق الجلسة. جاهز تبدأ جلسة جديدة.",
-        refreshList: "🔄 تحديث القائمة",
+        readyForNewSession: "تم إغلاق الجلسة. جاهز تبدأ جلسة جديدة.",
+        refreshList: "تحديث القائمة",
         refreshingList: "جاري التحديث من الشيت...",
         listRefreshed: "تم تحديث القائمة.",
-        saveBtn: "💾 حفظ",
-        closeBtn: "✖ إغلاق",
-        savedPoints: "✅ اتحفظ في الشيت. الجلسة لسه مفتوحة.",
+        saveBtn: "حفظ",
+        closeBtn: "إغلاق",
+        savedPoints: "اتحفظ في الشيت. الجلسة لسه مفتوحة.",
         confirmCloseTitle: "تأكيد إغلاق الجلسة",
         confirmCloseBody: "كل اللي على الشاشة هيتحفظ الأول. أي حد مش متعلّم إنه خرج هيتحسب إنه خرج دلوقتي. بعد الإغلاق محدش يقدر يضيف حاجة. تكمّل؟",
         closingSession: "جاري إغلاق الجلسة عند الجميع...",
         sessionBusyRetry: "الشيت مشغول دلوقتي — من فضلك دوس إغلاق تاني بعد ثانية.",
-        readyClosedByMe: "✅ قفلت الجلسة دي. جاهز تبدأ جلسة جديدة.",
-        readyClosedByOther: "🔒 عضو HR تاني قفل الجلسة دي. جاهز تبدأ جلسة جديدة.",
-        autoUpdateNote: "🔄 القايمة دي — ونقاط الجميع المحفوظة — بتتحدث تلقائيًا كل كام ثانية.",
-        bonusHint: "دوس \"خرج\" لما حد يمشي. علّم ✓ لو هتدي بونص. وبعدين حفظ، أو إغلاق لإنهاء الجلسة.",
+        readyClosedByMe: "قفلت الجلسة دي. جاهز تبدأ جلسة جديدة.",
+        readyClosedByOther: "عضو HR تاني قفل الجلسة دي. جاهز تبدأ جلسة جديدة.",
+        autoUpdateNote: "القايمة دي — ونقاط الجميع المحفوظة — بتتحدث تلقائيًا كل كام ثانية.",
+        bonusHint: "دوس \"خرج\" لما حد يمشي. علّم لو هتدي بونص. وبعدين حفظ، أو إغلاق لإنهاء الجلسة.",
       },
     };
 
@@ -668,6 +692,7 @@
     function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = lang === "ar" ? "تسجيل الحضور | IEEE BUB" : "IEEE BUB Attendance | Grow Beyond";
       document.querySelectorAll("[data-i18n]").forEach(function (el) {
         el.innerHTML = t(el.getAttribute("data-i18n"));
       });
@@ -913,7 +938,7 @@
       updateSubtitle();
       hideResult();
       // v2.8: while the scanning screen is open, quietly check every so often
-      // whether someone else on this same session pressed "✖ Close" — if so,
+      // whether someone else on this same session pressed "Close" — if so,
       // this device gets bounced back to page 1 too, same as the summary
       // screen does, instead of letting the operator keep scanning into a
       // session that's already dead server-side.
@@ -1036,7 +1061,7 @@
         var msg = String(err && err.message ? err.message : err);
         var extra = "";
         if (/NotAllowedError|Permission/i.test(msg)) {
-          extra = " — tap the lock 🔒 or (ⓘ) icon next to the address bar above ← Permissions ← Camera ← Allow, then refresh and try again.";
+          extra = " — tap the lock or (i) icon next to the address bar above ← Permissions ← Camera ← Allow, then refresh and try again.";
         } else if (/NotFoundError|no camera/i.test(msg)) {
           extra = " — no back camera was found on this device, try another browser or device.";
         } else if (/NotReadableError/i.test(msg)) {
@@ -1244,12 +1269,12 @@
     // not per-HR, until someone explicitly closes it with closeSession) and
     // this screen wants to catch whoever they've added since it first
     // loaded, PLUS any bonus points they've already pressed "Save" on, PLUS
-    // whether someone just pressed "✖ Close" entirely. This is the actual
+    // whether someone just pressed "Close" entirely. This is the actual
     // mechanism behind "real-time" on this stack: Google Apps Script cannot
     // hold a socket open or push to a client on its own (it's a plain
     // request/response Web App), so instead every open screen quietly asks
     // again on a short timer. Anything already ticked here for bonus stays
-    // ticked. This used to be a manual "🔄 Refresh List" button; it now runs
+    // ticked. This used to be a manual "Refresh List" button; it now runs
     // on its own (see startSummaryAutoRefresh below) instead of waiting for
     // a tap, and stays quiet on screen (no status banner) so it doesn't
     // interrupt someone mid-typing a bonus value — a failed tick just
@@ -1330,7 +1355,7 @@
     }
 
     // v2.8: fires on EITHER poll (summary screen or scanning screen) the
-    // moment this device learns some other HR operator pressed "✖ Close" on
+    // moment this device learns some other HR operator pressed "Close" on
     // the session it's currently in. Per Mahmoud's requirement, this needs
     // to look and feel the same as if this device had pressed Close itself:
     // everything stops, and it lands back on page 1, clearly explained.
