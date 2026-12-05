@@ -329,6 +329,40 @@
     .manual-entry-row button { flex: 0 0 auto; height: 48px; min-width: 120px; padding: 0 18px; border-radius: 30px; font-weight: 700; }
     @media (max-width: 380px) { .manual-entry-row { flex-direction: column; } .manual-entry-row button { width: 100%; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  
+    /* v3.9: icons centred, points box centred, excuse list in the site style */
+    .socials { gap: 16px; align-items: center; margin-bottom: 14px; }
+    .socials a { flex: 0 0 48px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 0; letter-spacing: 0; }
+    .socials svg { flex: none; width: 21px; height: 21px; margin: 0; }
+    .socials a.fb svg { width: 12px; height: 22px; }
+    .socials a.li svg { width: 19px; height: 19px; }
+    .footer { padding-inline: 3px 0; }
+
+    .summary-row .bonus { gap: 8px; margin-inline-start: auto; }
+    .summary-row .bonus input[type="checkbox"] { width: 20px; height: 20px; padding: 0; accent-color: #FFD100; cursor: pointer; }
+    .summary-row .bonus input[type="number"] { width: 72px; height: 36px; padding: 0; text-align: center; font-weight: 700; border-radius: 999px; -moz-appearance: textfield; appearance: textfield; }
+    .summary-row .bonus input[type="number"]::-webkit-inner-spin-button, .summary-row .bonus input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .summary-row .bonus input[type="number"]::placeholder { text-align: center; }
+    .summary-row .bonus input[type="number"]:disabled { opacity: .6; }
+    .summary-row button.left-btn { height: 36px; min-width: 64px; }
+
+    .dd { display: inline-block; }
+    .dd select { display: none; }
+    .dd-btn, .dd-menu button { width: auto; margin: 0; font-family: var(--font-body); font-size: 13px; font-weight: 700; line-height: 1.2; box-shadow: none; }
+    .dd-btn::after, .dd-menu button::after { display: none; }
+    .dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 128px; height: 38px; padding: 0 14px;
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--input-border); border-radius: 999px; }
+    .dd-btn:hover, .dd-btn:focus-visible, .dd-btn[aria-expanded="true"] { outline: none; border-color: var(--brand-accent); box-shadow: 0 0 0 3px var(--focus-glow); }
+    .dd-btn svg { width: 12px; height: 12px; flex: none; transition: transform .18s ease; }
+    .dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .dd-btn.yes { border-color: #FFD100; }
+    .dd-menu { position: absolute; z-index: 50; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #fff; color: #002855;
+      border: 1px solid var(--input-border); border-top: 3px solid #FFD100; border-radius: 16px; box-shadow: 0 14px 32px rgba(0,10,30,.35); animation: fadeUp .18s ease both; }
+    .dd-menu button { display: block; width: 100%; padding: 10px 14px; text-align: center; background: transparent; color: inherit; border: 0; border-radius: 999px; }
+    .dd-menu button:hover, .dd-menu button:focus-visible { outline: none; filter: none; background: rgba(0,181,226,.18); }
+    .dd-menu button[aria-selected="true"] { background: #FFD100; color: #002855; }
+    :root[data-theme="dark"] .dd-menu { background: #06234A; color: #fff; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dd-menu { background: #06234A; color: #fff; } }
   </style>
 </head>
 <body>
@@ -466,9 +500,9 @@
 
   <div class="footer">
     <div class="socials">
-      <a class="fb" href="https://www.facebook.com/IEEE.BUB.SB" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.69.24 2.69.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.87V12h3.33l-.53 3.47h-2.8v8.38A12 12 0 0 0 24 12z"/></svg></a>
-      <a class="ig" href="https://www.instagram.com/ieee.bub" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor" stroke="none"/></svg></a>
-      <a class="li" href="https://www.linkedin.com/company/ieee-bub-sb/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+      <a class="fb" href="https://www.facebook.com/IEEE.BUB.SB" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="22.89 0 274.25 512" fill="currentColor" aria-hidden="true"><path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg></a>
+      <a class="ig" href="https://www.instagram.com/ieee.bub" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.4"/><circle cx="17.4" cy="6.6" r="1.4" fill="currentColor" stroke="none"/></svg></a>
+      <a class="li" href="https://www.linkedin.com/company/ieee-bub-sb/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="3.28 3.30 17.17 17.15" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
     </div>
     © IEEE BUB SB · GROW BEYOND
   </div>
@@ -873,6 +907,61 @@
     function clearSummaryEdits_() { edits = { bonus: {}, excuse: {} }; }
     function rowOf_(el) { return el.closest(".summary-row"); }
 
+    /* v3.9: the excuse list drawn in the site style. The hidden <select> still holds the value. */
+    let ddOpen = null;
+    function closeDD_(focus) {
+      if (!ddOpen) return;
+      const o = ddOpen; ddOpen = null;
+      o.menu.remove();
+      o.btn.setAttribute("aria-expanded", "false");
+      if (focus) o.btn.focus();
+    }
+    function paintDD_(sel) {
+      const btn = sel.parentNode.querySelector(".dd-btn"), opt = sel.options[sel.selectedIndex];
+      btn.querySelector("span").textContent = opt ? opt.text : "";
+      btn.classList.toggle("yes", sel.value === "yes");
+    }
+    function toggleDD_(btn) {
+      const was = ddOpen && ddOpen.btn === btn;
+      closeDD_();
+      if (was) return;
+      const sel = btn.parentNode.querySelector("select"), menu = document.createElement("div");
+      menu.className = "dd-menu";
+      menu.setAttribute("role", "listbox");
+      menu.dir = document.documentElement.dir || "ltr";
+      Array.prototype.forEach.call(sel.options, function (o) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(o.value === sel.value));
+        item.textContent = o.text;
+        item.onclick = function () { sel.value = o.value; paintDD_(sel); onExcuseChange_(sel); closeDD_(true); };
+        menu.appendChild(item);
+      });
+      document.body.appendChild(menu);
+      const r = btn.getBoundingClientRect(), w = Math.max(r.width, 150);
+      menu.style.width = w + "px";
+      menu.style.left = Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8)) + window.scrollX + "px";
+      const below = window.innerHeight - r.bottom >= menu.offsetHeight + 12;
+      menu.style.top = (below ? r.bottom + 6 : r.top - menu.offsetHeight - 6) + window.scrollY + "px";
+      btn.setAttribute("aria-expanded", "true");
+      ddOpen = { btn: btn, menu: menu };
+      const current = menu.querySelector('[aria-selected="true"]');
+      if (current) current.focus({ preventScroll: true });
+    }
+    document.addEventListener("click", function (e) { if (ddOpen && !ddOpen.menu.contains(e.target) && !ddOpen.btn.contains(e.target)) closeDD_(); });
+    document.addEventListener("scroll", function () { closeDD_(); }, true);
+    window.addEventListener("resize", function () { closeDD_(); });
+    document.addEventListener("keydown", function (e) {
+      if (!ddOpen) return;
+      if (e.key === "Escape") { closeDD_(true); return; }
+      if (e.key === "Tab") { closeDD_(); return; }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      e.preventDefault();
+      const items = Array.prototype.slice.call(ddOpen.menu.children), at = items.indexOf(document.activeElement);
+      items[(at + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+    });
+
     function onBonusChange_(el) {
       const row = rowOf_(el), check = row.querySelector(".b-check"), val = row.querySelector(".b-val");
       val.disabled = !check.checked;
@@ -1192,6 +1281,7 @@
 
     // Rows are built once per member and then only updated in place, so a refresh never interrupts typing.
     function renderSummary() {
+      closeDD_();
       if (!state.summary) return;
       document.getElementById("summary-list").innerHTML = "";
       document.getElementById("absent-list").innerHTML = "";
@@ -1251,13 +1341,16 @@
       document.getElementById("absent-block").style.display = "block";
       document.getElementById("absent-title").textContent = t("absentTitle") + " (" + absent.length + ")";
       syncRows_(document.getElementById("absent-list"), absent, function () {
-        return '<select onchange="onExcuseChange_(this)"><option value="no">' + t("noExcuse") + '</option><option value="yes">' + t("excused") + '</option></select>' +
+        return '<div class="dd"><select tabindex="-1"><option value="no">' + t("noExcuse") + '</option><option value="yes">' + t("excused") + '</option></select>' +
+          '<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleDD_(this)"><span></span>' +
+          '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button></div>' +
           '<input type="text" class="reason" maxlength="150" placeholder="' + escapeHtml(t("reasonPh")) + '" oninput="onExcuseChange_(this)">';
       }, function (row, m) {
         const sel = row.querySelector("select"), reason = row.querySelector(".reason");
         if (document.activeElement === sel || document.activeElement === reason) return;
         const e = edits.excuse[m.code] || m;
         sel.value = e.excused ? "yes" : "no";
+        paintDD_(sel);
         reason.value = e.reason || "";
         reason.style.display = e.excused ? "block" : "none";
       }, t("noAbsent"));
