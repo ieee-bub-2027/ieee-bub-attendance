@@ -831,12 +831,65 @@
       return serverCall_(params);
     }
 
+    // v4.1b (2026-12-07): choose the way to reach the script ONCE, on the first (read-only) call.
+    // fetch without Google cookies fixes phones signed in to several Google accounts.
+    // If fetch fails on this phone, every later call uses JSONP, so a scan is NEVER sent twice.
+    // Every call gives up after 30 s, so the camera never stays frozen.
+    const CALL_TIMEOUT_MS = 30000;
+    let transport_ = null;            // null = not decided yet · "fetch" · "jsonp"
+    function query_(params, cbName) {
+      return Object.keys(params)
+        .map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); })
+        .concat(["callback=" + cbName])
+        .join("&");
+    }
+    function slowError_() { return new Error("The sheet took more than 30 seconds to answer. Check the code in the sheet before scanning again."); }
+
     function serverCall_(params) {
+      if (transport_ === "jsonp") return jsonpCall_(params);
+      if (transport_ === "fetch") return fetchCall_(params);
+      return fetchCall_(params)
+        .then(function (res) { transport_ = "fetch"; return res; })
+        .catch(function () { transport_ = "jsonp"; return jsonpCall_(params); });
+    }
+
+    function fetchCall_(params) {
+      const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+      const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = setTimeout(function () { if (ctl) ctl.abort(); }, CALL_TIMEOUT_MS);
+      return fetch(API_URL + "?" + query_(params, cbName), { method: "GET", credentials: "omit", redirect: "follow", cache: "no-store", signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+        .then(function (txt) {
+          clearTimeout(timer);
+          txt = String(txt).trim();
+          const i = txt.indexOf(cbName + "(");
+          if (i > -1) txt = txt.slice(i + cbName.length + 1, txt.lastIndexOf(")"));
+          return JSON.parse(txt);
+        })
+        .catch(function (err) {
+          clearTimeout(timer);
+          if (err && err.name === "AbortError") throw slowError_();
+          throw err;
+        });
+    }
+
+    function jsonpCall_(params) {
       return new Promise(function (resolve, reject) {
         const cbName = "jsonp_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
         const script = document.createElement("script");
+        let done = false;
+        const timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          window[cbName] = function () {};          // a late answer is ignored, nothing breaks
+          if (script.parentNode) script.parentNode.removeChild(script);
+          reject(slowError_());
+        }, CALL_TIMEOUT_MS);
 
         window[cbName] = function (data) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
           resolve(data);
           cleanup();
         };
@@ -846,13 +899,11 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        const qs = Object.keys(params)
-          .map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); })
-          .concat(["callback=" + cbName])
-          .join("&");
-
-        script.src = API_URL + "?" + qs;
+        script.src = API_URL + "?" + query_(params, cbName);
         script.onerror = function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
           reject(new Error("Could not reach the Google server (check API_URL and your internet connection)"));
           cleanup();
         };
@@ -1126,6 +1177,7 @@
         { fps: 10, qrbox: 250 },
         function (decodedText) {
           scanner.pause(true);
+          showResult(true, t("checkingCode"));
           jsonp({
             action: "recordAttendance",
             committee: state.committee,
